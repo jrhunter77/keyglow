@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+dist/
+captures/
+VM_SETUP.md
+WINDOWS_TO_GO.md

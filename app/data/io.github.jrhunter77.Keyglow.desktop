@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Keyglow
+GenericName=Keyboard Lighting
+Comment=Colours, effects and presets for the keyboard RGB backlight
+Exec=keyglow
+Icon=io.github.jrhunter77.Keyglow
+Terminal=false
+Categories=Settings;HardwareSettings;GTK;
+Keywords=RGB;keyboard;backlight;LED;lighting;colour;color;
+StartupNotify=true
+StartupWMClass=io.github.jrhunter77.Keyglow

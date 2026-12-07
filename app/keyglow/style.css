@@ -1,0 +1,110 @@
+/* Keyglow theme: dark, magenta → violet → cyan accent */
+
+window.kg-main,
+window.kg-main > box {
+  background-color: #0e0e12;
+}
+
+.kg-card {
+  background-color: #17171d;
+  border: 1px solid #262630;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.kg-heading {
+  font-size: 0.78em;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #8f8fa3;
+}
+
+.kg-brand {
+  font-weight: 800;
+  font-size: 1.12em;
+  letter-spacing: 0.5px;
+}
+
+.kg-devstatus { font-size: 0.82em; }
+.kg-dev-ok   { color: #34d399; }
+.kg-dev-bad  { color: #f87171; }
+.kg-dev-warn { color: #fbbf24; }
+
+.kg-dim   { color: #8a8a9c; font-size: 0.9em; }
+.kg-error { color: #f87171; }
+.kg-effect-name { font-weight: 700; }
+
+list.kg-effects,
+list.kg-presets {
+  background-color: transparent;
+}
+
+list.kg-effects row {
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 1px 0;
+}
+
+list.kg-effects row:selected {
+  background-color: transparent;
+  background-image: linear-gradient(to right, rgba(236, 72, 153, 0.45), rgba(139, 92, 246, 0.35));
+  color: #ffffff;
+}
+
+list.kg-effects row:selected label { color: #ffffff; }
+
+list.kg-presets row {
+  border-radius: 10px;
+  padding: 7px 9px;
+  margin: 0 0 6px 0;
+  background-color: #1e1e26;
+}
+
+list.kg-presets row:hover { background-color: #272733; }
+
+button.kg-apply {
+  background-image: linear-gradient(to right, #ec4899, #8b5cf6, #22d3ee);
+  background-color: transparent;
+  color: #ffffff;
+  font-weight: 800;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 26px;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+button.kg-apply:hover {
+  background-image: linear-gradient(to right, #f472b6, #a78bfa, #67e8f9);
+}
+
+button.kg-apply label { color: #ffffff; }
+
+button.kg-rainbow {
+  background-image: linear-gradient(to right, rgba(255,0,0,0.35), rgba(255,255,0,0.35), rgba(0,255,0,0.35),
+                                    rgba(0,255,255,0.35), rgba(0,0,255,0.35), rgba(255,0,255,0.35));
+}
+
+.kg-chip {
+  padding: 3px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+}
+
+.kg-chip:checked {
+  background-image: none;
+  background-color: #ffffff;
+}
+
+button.kg-quick {
+  padding: 2px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 14px;
+}
+
+entry.kg-hex {
+  font-family: monospace;
+  font-weight: 700;
+}

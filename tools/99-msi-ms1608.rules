@@ -1,0 +1,2 @@
+# MSI MysticLight MS-1608 keyboard RGB controller: let the logged-in user and plugdev open /dev/hidrawN
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0db0", ATTRS{idProduct}=="1608", MODE="0660", GROUP="plugdev", TAG+="uaccess"
