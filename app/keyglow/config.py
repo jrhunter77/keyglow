@@ -57,13 +57,16 @@ class Settings:
         self.user_presets = [p for p in map(_norm_preset, data.get("user_presets", [])) if p]
         self.live = bool(data.get("live", False))
         self.restore_on_start = bool(data.get("restore_on_start", False))
+        bl = data.get("backlight")
+        self.backlight = bl if isinstance(bl, int) and bl >= 0 else None
 
     def save(self):
         os.makedirs(CONFIG_DIR, exist_ok=True)
         tmp = SETTINGS_FILE + ".tmp"
         with open(tmp, "w") as f:
             json.dump({"zones": self.zones, "user_presets": self.user_presets, "live": self.live,
-                       "restore_on_start": self.restore_on_start}, f, indent=1)
+                       "restore_on_start": self.restore_on_start,
+                       "backlight": self.backlight}, f, indent=1)
         os.replace(tmp, SETTINGS_FILE)
 
     def add_preset(self, name, zones):

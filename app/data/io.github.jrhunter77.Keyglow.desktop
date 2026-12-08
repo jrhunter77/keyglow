@@ -2,7 +2,7 @@
 Type=Application
 Name=Keyglow
 GenericName=Keyboard Lighting
-Comment=Colours, effects and presets for the keyboard RGB backlight
+Comment=Keyboard backlight colours, effects, presets and brightness
 Exec=keyglow
 Icon=io.github.jrhunter77.Keyglow
 Terminal=false

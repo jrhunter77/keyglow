@@ -8,7 +8,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import APP_ID, APP_NAME, VERSION, config, device  # noqa: E402
+from . import APP_ID, APP_NAME, VERSION, backlight, config, device  # noqa: E402
 from .config import BUILTIN_PRESETS  # noqa: E402
 
 AppIndicator = None
@@ -52,6 +52,10 @@ class KeyglowApp(Gtk.Application):
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.settings = config.Settings()
+        self.backlight = backlight.find()
+        # Full RGB UI when the MS-1608 is present (or when there's nothing else to show);
+        # brightness-only UI for single-colour backlights such as msi-ec's msiacpi::kbd_backlight.
+        self.rgb_mode = device.status()[0] != "missing" or self.backlight is None
         self._actions()
 
         from .window import MainWindow  # after CSS/icon setup
@@ -70,6 +74,10 @@ class KeyglowApp(Gtk.Application):
             GLib.idle_add(self._restore)
 
     def _restore(self):
+        if self.backlight and self.settings.backlight is not None:
+            self.set_backlight(self.settings.backlight)
+        if not self.rgb_mode:
+            return False
         err = device.apply_zones(self.settings.zones)
         self.window.set_status(f"Couldn’t restore lighting: {err}" if err else "Restored saved lighting.", bool(err))
         return False
@@ -82,9 +90,24 @@ class KeyglowApp(Gtk.Application):
 
     def show_window(self):
         self.window.show_all()
-        self.window.update_visibility()
-        self.window.rebuild_presets()
+        if self.rgb_mode:
+            self.window.update_visibility()
+            self.window.rebuild_presets()
         self.window.present()
+
+    def set_backlight(self, level):
+        """Set keyboard backlight brightness, remember it, update window. Returns error text or None."""
+        err = self.backlight.set(level)
+        if err:
+            self.window.set_status(err, True)
+        else:
+            self.settings.backlight = level
+            self.settings.save()
+            names = self.backlight.level_names()
+            self.window.set_status(f"Backlight: {names[level] if level < len(names) else level}.")
+        if self.window.brightness:
+            self.window.brightness.sync()
+        return err
 
     def _actions(self):
         def simple(name, cb, accels=None):
@@ -117,7 +140,8 @@ class KeyglowApp(Gtk.Application):
         dlg.set_program_name(APP_NAME)
         dlg.set_version(VERSION)
         dlg.set_logo_icon_name(APP_ID)
-        dlg.set_comments("Keyboard lighting for laptops with the MS-1608 RGB controller (USB 0db0:1608).\n"
+        dlg.set_comments("Keyboard lighting for laptops with the MS-1608 RGB controller (USB 0db0:1608),\n"
+                         "and brightness for single-colour keyboard backlights (e.g. via msi-ec).\n"
                          "Unofficial and not affiliated with or endorsed by MSI.")
         dlg.set_license_type(Gtk.License.MIT_X11)
         dlg.run()
@@ -143,6 +167,20 @@ class KeyglowApp(Gtk.Application):
 
         item(f"Open {APP_NAME}", self.show_window)
         menu.append(Gtk.SeparatorMenuItem())
+        if self.backlight:
+            levels = Gtk.Menu() if self.rgb_mode else menu
+            for i, name in enumerate(self.backlight.level_names()):
+                item(name if not self.rgb_mode else f"Brightness: {name}", lambda i=i: self.set_backlight(i), levels)
+            if self.rgb_mode:
+                mi = Gtk.MenuItem(label="Backlight brightness")
+                mi.set_submenu(levels)
+                menu.append(mi)
+            else:
+                menu.append(Gtk.SeparatorMenuItem())
+                item("Quit", self.quit)
+                menu.show_all()
+                self.indicator.set_menu(menu)
+                return
         for p in BUILTIN_PRESETS:
             item(p["name"], lambda p=p: self.apply_preset(p))
         if self.settings.user_presets:

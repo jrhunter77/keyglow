@@ -15,6 +15,9 @@ reverse-engineered from MSI Center USB captures and **works on Linux**. Full det
   Run from source: `python3 app/launch.py`. Package: `packaging/build-deb.sh` → `dist/keyglow_<ver>_all.deb`
   (copies `tools/msi_led.py` into the package; also installs `msi-led` CLI and the udev rule). Settings and user presets:
   `~/.config/keyglow/settings.json`. Needs `python3-gi-cairo` (a .deb dependency).
+- Brightness mode (v1.2): `app/keyglow/backlight.py` drives `/sys/class/leds/*kbd_backlight` (sysfs write, else
+  logind `Session.SetBrightness`). No MS-1608 + LED present → brightness-only window/tray (the Katana GF66 12UD via msi-ec);
+  both present → RGB UI with a footer brightness control. Tested only against a simulated LED dir, not on the Katana yet.
 - Preview zone layout is a guess (3 equal parts of the main block + numpad = zone 4): `widgets.zone_of()`.
 - `tools/msi_led_tray.py`: first, minimal GTK 3 tray app (superseded by Keyglow) (presets menu + controls window), state in `~/.config/msi_led/state.json`.
   Tray needs `gir1.2-ayatanaappindicator3-0.1` (not installed as of 2026-12-07); without it, it runs as a plain window.

@@ -39,6 +39,13 @@ class MainWindow(Gtk.ApplicationWindow):
         self._build_header()
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=16)
         self.add(outer)
+        self.brightness = None
+
+        if not app.rgb_mode:
+            self._build_brightness_page(outer)
+            self.refresh_device()
+            GLib.timeout_add_seconds(2, self.refresh_device)
+            return
 
         # --- preview
         card = _card()
@@ -144,6 +151,14 @@ class MainWindow(Gtk.ApplicationWindow):
         foot = Gtk.Box(spacing=10)
         self.status = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         self.status.get_style_context().add_class("kg-dim")
+        if app.backlight:
+            bl = Gtk.Box(spacing=8)
+            lbl = Gtk.Label(label="Backlight")
+            lbl.get_style_context().add_class("kg-dim")
+            bl.pack_start(lbl, False, False, 0)
+            self.brightness = BrightnessControl(app)
+            bl.pack_start(self.brightness, False, False, 0)
+            foot.pack_start(bl, False, False, 0)
         foot.pack_start(self.status, True, True, 0)
         self.apply_btn = Gtk.Button(label="Apply to keyboard")
         self.apply_btn.get_style_context().add_class("kg-apply")
@@ -414,7 +429,41 @@ class MainWindow(Gtk.ApplicationWindow):
         (ctx.add_class if error else ctx.remove_class)("kg-error")
         self.status.set_text(text)
 
+    def _build_brightness_page(self, outer):
+        """Layout for laptops whose keyboard only has a single-colour backlight (no MS-1608)."""
+        self.set_default_size(560, 280)
+        card = _card()
+        top = Gtk.Box(spacing=16)
+        icon = Gtk.Image.new_from_icon_name(APP_ID, Gtk.IconSize.DIALOG)
+        icon.set_pixel_size(72)
+        top.pack_start(icon, False, False, 0)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
+        title = Gtk.Label(label="Keyboard backlight", xalign=0)
+        title.get_style_context().add_class("kg-page-title")
+        desc = Gtk.Label(xalign=0, wrap=True, max_width_chars=44,
+                         label="This keyboard has a single-colour backlight, so brightness is the only "
+                               "setting. The Fn keys still work and Keyglow follows them.")
+        desc.get_style_context().add_class("kg-dim")
+        texts.pack_start(title, False, False, 0)
+        texts.pack_start(desc, False, False, 0)
+        top.pack_start(texts, True, True, 0)
+        card.pack_start(top, False, False, 0)
+        card.pack_start(_heading("BRIGHTNESS"), False, False, 8)
+        self.brightness = BrightnessControl(self.app, large=True)
+        card.pack_start(self.brightness, False, False, 0)
+        outer.pack_start(card, False, False, 0)
+        self.status = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        self.status.get_style_context().add_class("kg-dim")
+        outer.pack_start(self.status, False, False, 0)
+
     def refresh_device(self):
+        if self.brightness:
+            self.brightness.sync()
+        if not self.app.rgb_mode:
+            ctx = self.dev_label.get_style_context()
+            ctx.add_class("kg-dev-ok")
+            self.dev_label.set_text(f"● Backlight · {self.app.backlight.name}")
+            return True
         state, text = device.status()
         ctx = self.dev_label.get_style_context()
         for c in ("kg-dev-ok", "kg-dev-bad", "kg-dev-warn"):
@@ -455,6 +504,41 @@ class MainWindow(Gtk.ApplicationWindow):
             self.hide()
             return True
         return False
+
+
+class BrightnessControl(Gtk.Box):
+    """Segmented level buttons for the kernel keyboard backlight; app.set_backlight does the write."""
+
+    def __init__(self, app, large=False):
+        super().__init__(spacing=0, homogeneous=True)
+        self.app = app
+        self._busy = False
+        self.get_style_context().add_class("linked")
+        if large:
+            self.get_style_context().add_class("kg-levels")
+        self.btns, group = {}, None
+        for i, name in enumerate(app.backlight.level_names()):
+            b = Gtk.RadioButton.new_with_label_from_widget(group, name)
+            group = group or b
+            b.set_mode(False)
+            b.connect("toggled", self._toggled, i)
+            self.pack_start(b, True, True, 0)
+            self.btns[i] = b
+        self.sync()
+
+    def _toggled(self, btn, level):
+        if self._busy or not btn.get_active():
+            return
+        err = self.app.set_backlight(level)
+        if err:
+            self.sync()
+
+    def sync(self):
+        cur = self.app.backlight.get()
+        if cur in self.btns and not self.btns[cur].get_active():
+            self._busy = True
+            self.btns[cur].set_active(True)
+            self._busy = False
 
 
 def _reveal(widget, on):

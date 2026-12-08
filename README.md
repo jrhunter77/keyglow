@@ -1,6 +1,8 @@
 # Keyglow
 
 Keyboard RGB lighting for MSI laptops with the **MS-1608** keyboard controller (USB `0db0:1608`), on Linux.
+It also controls the brightness of single-colour keyboard backlights that the kernel exposes, for example through the
+[msi-ec](https://github.com/BeardOverflow/msi-ec) driver.
 
 Keyglow has a colour wheel, effects, per-zone colours, presets and a tray menu. It also comes with `msi-led`, a
 command-line tool with no dependencies, and the reverse-engineered USB protocol, documented in [NOTES.md](NOTES.md).
@@ -16,14 +18,24 @@ command-line tool with no dependencies, and the reverse-engineered USB protocol,
 lsusb | grep -i 0db0:1608
 ```
 
-If you see a line like `ID 0db0:1608 Micro Star International MysticLight MS-1608`, Keyglow should work. If you
-don't, it won't. Many MSI laptops, for example most Katana and Sword models, have a single-colour backlight run by
-the embedded controller rather than a USB RGB controller. On those, the
-[msi-ec](https://github.com/BeardOverflow/msi-ec) kernel driver may give you brightness control.
+If you see a line like `ID 0db0:1608 Micro Star International MysticLight MS-1608`, Keyglow gives you the full
+RGB controls.
+
+Many MSI laptops, for example most Katana and Sword models, instead have a single-colour backlight run by the
+embedded controller. If your kernel exposes it as an LED, Keyglow opens in **brightness mode**: Off, Low, Medium and
+High, in the window and the tray. Check for the LED with:
+
+```sh
+ls /sys/class/leds/ | grep kbd_backlight
+```
+
+If nothing shows up on an MSI laptop, the [msi-ec](https://github.com/BeardOverflow/msi-ec) driver may add it. If
+your laptop has both, you get the RGB controls with a brightness control in the footer.
 
 | Laptop | Status |
 |---|---|
-| MSI Crosshair A16 HX | Tested: all effects, all zones |
+| MSI Crosshair A16 HX | RGB: all effects, all zones |
+| MSI Katana GF66 12UD | Brightness mode, with msi-ec (EC firmware 1584EMS1.112) |
 
 If another laptop works for you, please open an issue so it can be added to the table.
 
@@ -39,8 +51,11 @@ If another laptop works for you, please open an issue so it can be added to the 
 The on-screen keyboard is an approximation. Zone 1 is confirmed to be the leftmost. The preview assumes zones 1–3
 are equal thirds of the main keys and zone 4 is the number pad.
 
-Keyboard **brightness** (Fn+F8) is not handled by this controller. The embedded controller manages it, so use the Fn
-keys.
+On the MS-1608, keyboard **brightness** (Fn+F8) is not handled by the RGB controller. The embedded controller
+manages it, so use the Fn keys, or msi-ec where it supports your laptop.
+
+Brightness mode writes to `/sys/class/leds/*kbd_backlight/brightness` when you have permission. Otherwise it goes
+through systemd-logind, which lets the logged-in user set it without root.
 
 ## Install
 

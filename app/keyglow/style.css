@@ -108,3 +108,18 @@ entry.kg-hex {
   font-family: monospace;
   font-weight: 700;
 }
+
+.kg-page-title { font-weight: 800; font-size: 1.4em; }
+
+.kg-levels button {
+  padding: 10px 0;
+  font-weight: 700;
+}
+
+.kg-levels button:checked {
+  background-image: linear-gradient(to right, #ec4899, #8b5cf6);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.kg-levels button:checked label { color: #ffffff; }
